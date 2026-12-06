@@ -383,6 +383,10 @@ Interesting evaluations:
 on Reasoning, Hallucination, and Interactivity](https://arxiv.org/pdf/2302.04023.pdf)
 --> 
 
+
+## Community MCP Data Tools
+
+* [SEC EDGAR Filings 10-K and 8-K MCP](https://www.mcpstamp.com/free-servers/sec-edgar-filings-10k-8k-mcp/) - Free Model Context Protocol server for live SEC company filings and financial disclosures.
 ## Citing FinGPT
 ```
 @article{yang2023fingpt_open,
