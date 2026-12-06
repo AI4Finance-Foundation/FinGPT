@@ -276,7 +276,7 @@ def get_all_prompts_new(symbol, min_past_week=1, max_past_weeks=2, with_basics=T
     """
     Generate prompt. The prompt consists of news from past weeks, basics financial information, and weekly return.
     History news in the prompt is chosen from past weeks range from min_past_week to max_past_week, 
-    and there is a number constraint on ramdomly selected data (default: up to 5).
+    and there is a number constraint on randomly selected data (default: up to 5).
 
     Args:
         symbol: str
@@ -284,7 +284,7 @@ def get_all_prompts_new(symbol, min_past_week=1, max_past_weeks=2, with_basics=T
         min_past_week: int
         max_past_week: int
         with_basics: bool
-            If true, add basic infomation to the prompt
+            If true, add basic information to the prompt
             
     Return:
         Prompts for the daterange
