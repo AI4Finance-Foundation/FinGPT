@@ -49,7 +49,7 @@ In this version, let's use the ChatGPT to give us trading suggestions. The codes
     
         ```  
 2. Generate signal by yourself with suggestion given by ChatGPT
-    * Here we present the News and suggestion given by ChatGPT to you, and you have to make trading decision by youself.
+    * Here we present the News and suggestion given by ChatGPT to you, and you have to make trading decision by yourself.
     * The result is `Reward with ChatGPT`
         ``` python 
                 News     ->
