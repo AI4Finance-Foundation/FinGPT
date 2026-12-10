@@ -15,6 +15,7 @@ from datetime import datetime
 from functools import partial
 from tqdm import tqdm
 from utils import *
+from training_data import validate_training_rows
 
 # LoRA
 from peft import (
@@ -83,6 +84,27 @@ def main(args):
         
     model_name = parse_model_name(args.base_model, args.from_remote)
     
+    # load data
+    dataset_fname = "./data/" + args.dataset
+    dataset_list = load_dataset(dataset_fname, args.from_remote)
+    
+    dataset_train = datasets.concatenate_datasets([d['train'] for d in dataset_list])
+    
+    if args.test_dataset:
+        test_dataset_fname = "./data/" + args.test_dataset
+        dataset_list = load_dataset(test_dataset_fname, args.from_remote)
+            
+    dataset_test = datasets.concatenate_datasets([d['test'] for d in dataset_list])
+    
+    validate_training_rows(dataset_train, "train")
+    validate_training_rows(dataset_test, "test")
+
+    original_dataset = datasets.DatasetDict({
+        'train': dataset_train.shuffle(seed=42),
+        'test': dataset_test,
+    })
+    eval_dataset = dataset_test.shuffle(seed=42).select(range(min(50, len(dataset_test))))
+
     # load model
     model = AutoModelForCausalLM.from_pretrained(
         model_name,
@@ -95,22 +117,6 @@ def main(args):
     tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True)
     tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "right"
-    
-    # load data
-    dataset_fname = "./data/" + args.dataset
-    dataset_list = load_dataset(dataset_fname, args.from_remote)
-    
-    dataset_train = datasets.concatenate_datasets([d['train'] for d in dataset_list]).shuffle(seed=42)
-    
-    if args.test_dataset:
-        test_dataset_fname = "./data/" + args.test_dataset
-        dataset_list = load_dataset(test_dataset_fname, args.from_remote)
-            
-    dataset_test = datasets.concatenate_datasets([d['test'] for d in dataset_list])
-    
-    original_dataset = datasets.DatasetDict({'train': dataset_train, 'test': dataset_test})
-    
-    eval_dataset = original_dataset['test'].shuffle(seed=42).select(range(50))
     
     dataset = original_dataset.map(partial(tokenize, args, tokenizer))
     print('original dataset length: ', len(dataset['train']))
