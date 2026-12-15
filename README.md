@@ -13,16 +13,25 @@
 ![](https://img.shields.io/github/issues-closed-raw/AI4Finance-Foundation/fingpt?label=Closed+Issues)
 ![](https://img.shields.io/github/issues-pr-raw/AI4Finance-Foundation/fingpt?label=Open+PRs)
 ![](https://img.shields.io/github/issues-pr-closed-raw/AI4Finance-Foundation/fingpt?label=Closed+PRs)
+[![AI4Finance-Foundation/FinGPT on GitRanks: repo rank #2,174 · top 0.1%](https://gitranks.com/badge/repo/AI4Finance-Foundation/FinGPT/rank.svg?scheme=violet)](https://gitranks.com/repo/AI4Finance-Foundation/FinGPT)
+[![AI4Finance-Foundation/FinGPT on GitRanks: stars 21,810 · +38 this month](https://gitranks.com/badge/repo/AI4Finance-Foundation/FinGPT/stars.svg?scheme=violet)](https://gitranks.com/repo/AI4Finance-Foundation/FinGPT)
+[![AI4Finance-Foundation/FinGPT on GitRanks: starred by tw93 · +303 top devs](https://gitranks.com/badge/repo/AI4Finance-Foundation/FinGPT/starred-by.svg?scheme=violet)](https://gitranks.com/repo/AI4Finance-Foundation/FinGPT)
+[![AI4Finance-Foundation/FinGPT on GitRanks: gitranks Supernova](https://gitranks.com/badge/repo/AI4Finance-Foundation/FinGPT/tier.svg?scheme=violet)](https://gitranks.com/repo/AI4Finance-Foundation/FinGPT)
 
 <div align="center">
 <img align="center" src=figs/logo_transparent_background.png width="40%"/>
 </div>
 
-Let us not expect Wall Street to open-source LLMs or open APIs, due to FinTech institutes' internal regulations and policies.
+<p align="center">
+  <a href="https://gitranks.com/repo/AI4Finance-Foundation/FinGPT">
+    <img src="https://gitranks.com/badge/repo/AI4Finance-Foundation/FinGPT/stars-card.svg" alt="FinGPT GitHub Stars"/>
+  </a>
+</p>
 
-[Blueprint of FinGPT](https://ai4finance.org/research/fingpt-open-source-finllm.html)
+FinGPT is committed to democratizing financial intelligence through open-source large language models, empowering researchers, developers, and institutions to shape the future of AI-driven finance.
 
-<https://huggingface.co/FinGPT>
+- 📖 [FinGPT Research & Technical Blueprint](https://ai4finance.org/research/fingpt-open-source-finllm.html)
+- 🤗 [FinGPT Open-Source Models on Hugging Face](https://huggingface.co/FinGPT)
 
 ![Visitors](https://api.visitorbadge.io/api/VisitorHit?user=AI4Finance-Foundation&repo=FinGPT&countColor=%23B17A)
 [![Discord](https://dcbadge.limes.pink/api/server/trsr8SXpW5?v=20260320)](https://discord.gg/trsr8SXpW5)
