@@ -6,11 +6,23 @@ It checks whether a report contains the fields needed for reproducible review.
 
 import argparse
 import json
+import re
+from datetime import date
 from pathlib import Path
 
 
 RECOMMENDATIONS = {"buy", "hold", "sell"}
 REQUIRED_FIELDS = {"symbol", "as_of", "factors", "risks", "recommendation", "confidence"}
+ASHARE_SYMBOL = re.compile(r"[0-9]{6}(?:\.(?:SH|SS|SZ|BJ))?", re.IGNORECASE | re.ASCII)
+
+
+def _is_iso_calendar_date(value):
+    if not isinstance(value, str):
+        return False
+    try:
+        return date.fromisoformat(value).isoformat() == value
+    except ValueError:
+        return False
 
 
 def evaluate_record(record):
@@ -21,6 +33,16 @@ def evaluate_record(record):
 
     missing = sorted(REQUIRED_FIELDS - record.keys())
     errors.extend(f"missing field: {field}" for field in missing)
+
+    if "symbol" in record:
+        symbol = record["symbol"]
+        if not isinstance(symbol, str) or not ASHARE_SYMBOL.fullmatch(symbol):
+            errors.append(
+                "symbol must be a six-digit code with an optional .SH, .SS, .SZ, or .BJ suffix"
+            )
+
+    if "as_of" in record and not _is_iso_calendar_date(record["as_of"]):
+        errors.append("as_of must be a calendar date in YYYY-MM-DD format")
 
     factors = record.get("factors")
     if not isinstance(factors, list) or not factors:
@@ -38,7 +60,8 @@ def evaluate_record(record):
     if not isinstance(risks, list) or not risks:
         errors.append("risks must be a non-empty list")
 
-    if record.get("recommendation") not in RECOMMENDATIONS:
+    recommendation = record.get("recommendation")
+    if not isinstance(recommendation, str) or recommendation not in RECOMMENDATIONS:
         errors.append("recommendation must be buy, hold, or sell")
 
     confidence = record.get("confidence")

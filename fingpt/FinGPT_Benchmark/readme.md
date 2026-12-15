@@ -216,9 +216,12 @@ market-data providers, so it can be used as a first-pass quality gate before
 human or backtest evaluation.
 
 Each report must contain `symbol`, `as_of`, `factors`, `risks`,
-`recommendation`, and `confidence`. Every factor must contain `name`,
-`direction`, and `evidence`; `recommendation` must be `buy`, `hold`, or
-`sell`; and `confidence` must be between 0 and 1.
+`recommendation`, and `confidence`. Use a six-digit string for `symbol` to
+preserve leading zeros. The optional exchange suffix (`.SH`, `.SS`, `.SZ`,
+or `.BJ`) is case-insensitive. Use a valid calendar date in `YYYY-MM-DD`
+format for `as_of`. Every factor must contain `name`, `direction`, and
+`evidence`. The `recommendation` must be one of the strings `buy`, `hold`,
+or `sell`. The `confidence` must be between 0 and 1.
 
 Example record:
 
