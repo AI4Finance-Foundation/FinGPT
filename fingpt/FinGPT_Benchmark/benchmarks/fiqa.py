@@ -77,7 +77,7 @@ def test_fiqa(args, model, tokenizer, prompt_fun=add_instructions):
     print(f"\n\nPrompt example:\n{dataset['context'][0]}\n\n")
 
     context = dataset['context'].tolist()
-    total_steps = dataset.shape[0]//batch_size + 1
+    total_steps = (dataset.shape[0] + batch_size - 1) // batch_size
     print(f"Total len: {len(context)}. Batchsize: {batch_size}. Total steps: {total_steps}")
 
     out_text_list = []

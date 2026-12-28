@@ -51,7 +51,7 @@ def test_tfns(args, model, tokenizer, prompt_fun=None):
 
     context = dataset['context'].tolist()
     
-    total_steps = dataset.shape[0]//batch_size + 1
+    total_steps = (dataset.shape[0] + batch_size - 1) // batch_size
     print(f"Total len: {len(context)}. Batchsize: {batch_size}. Total steps: {total_steps}")
 
 
