@@ -232,3 +232,22 @@ bound. MSE therefore measures the error of that numeric conversion. Both
 metrics use parseable forecasts only. This evaluates the demo checkpoint with
 price history alone. Results from the interactive demo also depend on its
 news and fundamentals inputs.
+
+### Optional US price CSV from SoSoValue
+
+If you have [SoSoValue Develop](https://sosovalue.com/developer) access, set
+`SOSO_API_KEY` in your local environment. The following command prepares the
+`aapl.csv` input for the example above, including its lookback and target week.
+It uses your API quota and requires access to the requested history.
+
+```sh
+python fingpt/FinGPT_Forecaster/sosovalue_prices.py \
+  --symbol AAPL --start 2024-12-12 --end 2025-04-04 --output aapl.csv
+```
+
+The exporter requests [daily candles](https://sosovalue.com/developer/docs/reference/v3-candles)
+by exchange session date, inclusive of both bounds. It rejects provisional
+bars and preserves unadjusted official closes. Check session coverage and
+stock splits before scoring, since a split can look like a price move.
+Archive each CSV with its retrieval date. A later download may include
+corrections, so use contemporaneous snapshots for point-in-time evaluations.
