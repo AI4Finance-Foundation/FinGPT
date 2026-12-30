@@ -466,7 +466,7 @@ def cum_returns(returns, starting_value=0):
         Daily returns of the strategy, noncumulative.
          - See full explanation in tears.create_full_tear_sheet.
     starting_value : float, optional
-       The starting returns (default 1).
+       Use 0 (default) for cumulative returns or 1 for the growth of one unit.
 
     Returns
     -------
