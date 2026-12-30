@@ -38,6 +38,7 @@ def test_nwgi(args, model, tokenizer, prompt_fun=None):
     batch_size = args.batch_size
     # dataset = load_dataset('oliverwang15/news_with_gpt_instructions')
     dataset = load_from_disk(Path(__file__).parent.parent / 'data/news_with_gpt_instructions/')
+    dataset = dataset['test'].to_pandas()
     dataset['output'] = dataset['label'].apply(lambda x:dic[x])
 
     if prompt_fun is None:
@@ -55,7 +56,7 @@ def test_nwgi(args, model, tokenizer, prompt_fun=None):
 
     context = dataset['context'].tolist()
     
-    total_steps = dataset.shape[0]//batch_size + 1
+    total_steps = (dataset.shape[0] + batch_size - 1) // batch_size
     print(f"Total len: {len(context)}. Batchsize: {batch_size}. Total steps: {total_steps}")
 
 
