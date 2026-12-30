@@ -8,7 +8,7 @@
 
 Try our demo at <https://huggingface.co/spaces/FinGPT/FinGPT-Forecaster>
 
-![demo_interface](figs/interface.png)
+![demo_interface](../figs/interface.png)
 
 Enter the following inputs:
 
@@ -19,7 +19,7 @@ Enter the following inputs:
 
 Then, click Submit！You'll get a response like this
 
-![demo_response](figs/response.png)
+![demo_response](../figs/response.png)
 
 This is just a demo showing what this model is capable of. Results inferred from randomly chosen news can be strongly biased.
 For more detailed and customized usage, scroll down and continue your reading.
