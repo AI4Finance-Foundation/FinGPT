@@ -95,7 +95,7 @@ pip install transformers==4.32.0 peft==0.5.0
 pip install sentencepiece accelerate torch
 pip install datasets bitsandbytes
 # Install triton only for NVIDIA GPUs (Linux/Windows)
-pip install triton<2.1.0  # Skip on macOS/M1 or non-NVIDIA systems
+pip install "triton<2.1.0"  # Skip on macOS/M1 or non-NVIDIA systems
 ```
 
 **macOS GPU Acceleration**: For Apple Silicon Macs, use MPS (Metal Performance Shaders):
@@ -114,7 +114,7 @@ pip install transformers==4.32.0 peft==0.5.0
 pip install sentencepiece accelerate torch
 pip install datasets bitsandbytes
 # Install triton only for NVIDIA GPUs (Linux/Windows)
-pip install triton<2.1.0  # Skip on macOS/M1 or non-NVIDIA systems
+pip install "triton<2.1.0"  # Skip on macOS/M1 or non-NVIDIA systems
 pip install deepspeed wandb  # Optional for advanced training
 ```
 
@@ -185,7 +185,7 @@ pip install transformers==4.32.0 peft==0.5.0
 pip install sentencepiece accelerate torch
 pip install datasets bitsandbytes
 # Install triton only for NVIDIA GPUs (Linux/Windows)
-pip install triton<2.1.0  # Skip on macOS/M1 or non-NVIDIA systems
+pip install "triton<2.1.0"  # Skip on macOS/M1 or non-NVIDIA systems
 ```
 
 ### Step 5: Handle GPU on Replit
