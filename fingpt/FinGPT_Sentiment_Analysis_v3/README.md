@@ -140,7 +140,7 @@ for sentiment in out_text:
 
 * Limited Computing Resources:
 
-  * Run this [notebook](./training_8bit/train.ipynb) in 8bit
+  * Run this notebook in 8bit: [ChatGLM2-6B](./training_8bit/train_ChatGLM2_6B.ipynb) or [Llama2-13B](./training_8bit/train_Llama2_13B.ipynb)
   * Run this [notebook](./training_int4/train.ipynb) in int4 (QLoRA)
 
 ## Ⅳ. Train & Test set
