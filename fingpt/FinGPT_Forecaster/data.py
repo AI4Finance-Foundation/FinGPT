@@ -281,9 +281,10 @@ def gpt4_to_llama(symbol, data_dir, start_date, end_date, with_basics=True, with
         period, label = res.group(1), res.group(2)
 #         label = label.replace('more than 5', '5+')
         
+        asset = "cryptocurrency" if symbol in CRYPTO else "stock"
         prompt = re.sub(
             r"Then let's assume your prediction for next week \((.*)\) is (up|down) by ((:?.*)%). Provide a summary analysis to support your prediction. The prediction result need to be inferred from your analysis at the end, and thus not appearing as a foundational factor of your analysis.", 
-            f"Then make your prediction of the {symbol} cryptocurrency price movement for next week ({period}). Provide a summary analysis to support your prediction.",
+            f"Then make your prediction of the {symbol} {asset} price movement for next week ({period}). Provide a summary analysis to support your prediction.",
             prompt
         )
         try:
