@@ -1,6 +1,6 @@
 """Dependency injection for Agent Ledger API."""
 import hashlib
-from fastapi import HTTPException, Security, status
+from fastapi import Depends, HTTPException, Security, status
 from fastapi.security import APIKeyHeader
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 from sqlalchemy import select
@@ -23,10 +23,10 @@ async def get_db():
 
 async def get_current_agent_account(
     api_key: str = Security(agent_api_key_header),
-    db: AsyncSession = None,
+    db: AsyncSession = Depends(get_db),
 ):
     """Resolve X-Agent-API-Key to an active AgentAccount."""
-    from ....database.models.agent_ledger import AgentAccount, AgentStatus
+    from ...database.models.agent_ledger import AgentAccount, AgentStatus
 
     key_hash = hashlib.sha256(api_key.encode()).hexdigest()
     result = await db.execute(
@@ -49,7 +49,7 @@ async def assert_kya_status(agent_account, required_level: str = "basic"):
     Gate: assert the agent has sufficient KYA before transacting.
     Called at the top of micropay and other outbound-payment endpoints.
     """
-    from ....database.models.agent_ledger import KYAStatus
+    from ...database.models.agent_ledger import KYAStatus
 
     order = {
         KYAStatus.UNVERIFIED: 0,

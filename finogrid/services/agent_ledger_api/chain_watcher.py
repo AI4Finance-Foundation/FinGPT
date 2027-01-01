@@ -17,11 +17,11 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sess
 from sqlalchemy import select
 
 from .config import settings
-from ....database.models.agent_ledger import (
-    AgentAccount, AgentWallet, MicroTransaction, AgentLedgerEntry,
-    MicroTxStatus,
+from .deposits import credit_deposit
+from ...database.models.agent_ledger import (
+    AgentWallet, MicroTransaction, MicroTxStatus,
 )
-from ....database.models.audit import AuditLog
+from ...database.models.audit import AuditLog
 
 log = structlog.get_logger()
 
@@ -102,19 +102,8 @@ async def job_a_deposit_watcher(last_block: int) -> int:
 async def _credit_deposit(db: AsyncSession, tx_hash: str, from_addr: str, amount_usdc: Decimal):
     """
     Match an on-chain USDC deposit to an AgentAccount by wallet address and credit.
-    Idempotent: checks whether this tx_hash was already credited.
+    Idempotent: credit_deposit() credits each tx_hash once.
     """
-    # Idempotency: skip if already credited
-    existing = await db.execute(
-        select(AgentLedgerEntry).where(
-            AgentLedgerEntry.on_chain_tx_hash == tx_hash,
-            AgentLedgerEntry.entry_type == "credit",
-        )
-    )
-    if existing.scalar_one_or_none():
-        log.debug("deposit_already_credited", tx_hash=tx_hash)
-        return
-
     # Find the AgentWallet matching the sending address (from_addr)
     wallet_result = await db.execute(
         select(AgentWallet).where(AgentWallet.wallet_address == from_addr)
@@ -125,36 +114,22 @@ async def _credit_deposit(db: AsyncSession, tx_hash: str, from_addr: str, amount
         log.warning("deposit_no_matching_wallet", from_addr=from_addr, tx_hash=tx_hash)
         return
 
-    # Load agent
-    agent_result = await db.execute(
-        select(AgentAccount).where(AgentAccount.id == wallet.agent_account_id)
-    )
-    agent = agent_result.scalar_one_or_none()
-    if agent is None:
-        return
-
-    # Credit
-    agent.prefund_balance_usdc = Decimal(str(agent.prefund_balance_usdc)) + amount_usdc
-    balance_after = Decimal(str(agent.prefund_balance_usdc))
-
-    ledger_entry = AgentLedgerEntry(
-        agent_account_id=agent.id,
-        entry_type="credit",
-        amount_usdc=amount_usdc,
-        balance_after=balance_after,
-        reserved_balance_after=Decimal(str(agent.reserved_balance_usdc)),
-        on_chain_tx_hash=tx_hash,
+    credited = await credit_deposit(
+        db,
+        wallet.agent_account_id,
+        tx_hash,
+        amount_usdc,
         description=f"USDC deposit from {from_addr[:10]}... confirmed on Base",
     )
-    db.add(ledger_entry)
-    await db.commit()
+    if not credited:
+        log.debug("deposit_already_credited", tx_hash=tx_hash)
+        return
 
     log.info(
         "deposit_credited",
-        agent_id=str(agent.id),
+        agent_id=str(wallet.agent_account_id),
         tx_hash=tx_hash,
         amount=str(amount_usdc),
-        balance_after=str(balance_after),
     )
 
 

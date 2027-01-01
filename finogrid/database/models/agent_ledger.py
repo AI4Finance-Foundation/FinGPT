@@ -16,7 +16,7 @@ Zero modifications to any v1 model.
 """
 import uuid
 from enum import Enum as PyEnum
-from sqlalchemy import String, Boolean, Numeric, Integer, Text, ForeignKey, Enum
+from sqlalchemy import String, Boolean, Numeric, Integer, Text, ForeignKey, Enum, Index, text
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .base import Base, TimestampMixin, UUIDMixin
@@ -338,6 +338,15 @@ class AgentLedgerEntry(Base, UUIDMixin, TimestampMixin):
     from agent_accounts.prefund_balance_usdc and reserved_balance_usdc.
     """
     __tablename__ = "agent_ledger_entries"
+    __table_args__ = (
+        # An on-chain deposit can be credited only once, to one account.
+        Index(
+            "uq_ledger_deposit_credit",
+            "on_chain_tx_hash",
+            unique=True,
+            postgresql_where=text("entry_type = 'credit' AND on_chain_tx_hash IS NOT NULL"),
+        ),
+    )
 
     agent_account_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),

@@ -205,7 +205,7 @@ async def check_tx_confirmed(request: CheckTxConfirmedRequest):
       - tx exists and was mined
       - recipient matches deposit_address
       - token is USDC (matches usdc_contract)
-    Returns confirmed=True + amount_usdc if valid.
+    Returns confirmed=True + amount_usdc + from_addresses (the senders) if valid.
     """
     if not settings.chain_enabled:
         return {
@@ -233,9 +233,11 @@ async def check_tx_confirmed(request: CheckTxConfirmedRequest):
         # Parse Transfer events from receipt
         transfer_events = usdc.events.Transfer().process_receipt(receipt)
         amount_raw = 0
+        from_addresses = set()
         for event in transfer_events:
             if event["args"]["to"].lower() == deposit_addr.lower():
                 amount_raw += event["args"]["value"]
+                from_addresses.add(event["args"]["from"].lower())
 
         if amount_raw == 0:
             return {"confirmed": False, "reason": "no_usdc_transfer_to_deposit_address"}
@@ -246,6 +248,7 @@ async def check_tx_confirmed(request: CheckTxConfirmedRequest):
             "confirmed": True,
             "tx_hash": request.tx_hash,
             "amount_usdc": amount_usdc,
+            "from_addresses": sorted(from_addresses),
             "block_number": receipt["blockNumber"],
         }
 
