@@ -1,7 +1,6 @@
 import warnings
 warnings.filterwarnings("ignore")
 
-from sklearn.metrics import accuracy_score,f1_score
 from datasets import load_dataset, load_from_disk, Dataset
 from tqdm import tqdm
 import datasets
@@ -10,6 +9,8 @@ import torch
 from torch.utils.data import DataLoader
 from functools import partial
 from pathlib import Path
+
+from fingpt.FinGPT_Benchmark.utils import NO_ANSWER, change_target, print_sentiment_scores
 
 dic = {
         0:"negative",
@@ -29,17 +30,9 @@ def format_example(example: dict) -> dict:
     target = example["output"]
     return {"context": context, "target": target}
 
-def change_target(x):
-    if 'positive' in x or 'Positive' in x:
-        return 'positive'
-    elif 'negative' in x or 'Negative' in x:
-        return 'negative'
-    else:
-        return 'neutral'
-
        
 def vote_output(x):
-    output_dict = {'positive': 0, 'negative': 0, 'neutral': 0} 
+    output_dict = {'positive': 0, 'negative': 0, 'neutral': 0, NO_ANSWER: 0}
     for i in range(len(templates)):
         pred = change_target(x[f'out_text_{i}'].lower())
         output_dict[pred] += 1
@@ -47,6 +40,8 @@ def vote_output(x):
         return 'positive'
     elif output_dict['negative'] > output_dict['positive']:
         return 'negative'
+    elif output_dict[NO_ANSWER] == len(templates):
+        return NO_ANSWER
     else:
         return 'neutral'
     
@@ -94,12 +89,7 @@ def test_fpb(args, model, tokenizer, prompt_fun=None):
     instructions["new_target"] = instructions["target"].apply(change_target)
     instructions["new_out"] = instructions["out_text"].apply(change_target)
 
-    acc = accuracy_score(instructions["new_target"], instructions["new_out"])
-    f1_macro = f1_score(instructions["new_target"], instructions["new_out"], average = "macro")
-    f1_micro = f1_score(instructions["new_target"], instructions["new_out"], average = "micro")
-    f1_weighted = f1_score(instructions["new_target"], instructions["new_out"], average = "weighted")
-
-    print(f"Acc: {acc}. F1 macro: {f1_macro}. F1 micro: {f1_micro}. F1 weighted (BloombergGPT): {f1_weighted}. ")
+    print_sentiment_scores(instructions["new_target"], instructions["new_out"])
 
     return instructions
 
@@ -158,11 +148,6 @@ def test_fpb_mlt(args, model, tokenizer):
 
     for k in [f"out_text_{i}" for i in range(len(templates))] + ["new_out"]:
 
-        acc = accuracy_score(dataset["target"], dataset[k])
-        f1_macro = f1_score(dataset["target"], dataset[k], average="macro")
-        f1_micro = f1_score(dataset["target"], dataset[k], average="micro")
-        f1_weighted = f1_score(dataset["target"], dataset[k], average="weighted")
-
-        print(f"Acc: {acc}. F1 macro: {f1_macro}. F1 micro: {f1_micro}. F1 weighted (BloombergGPT): {f1_weighted}. ")
+        print_sentiment_scores(dataset["target"], dataset[k])
 
     return dataset

@@ -1,12 +1,13 @@
 import warnings
 warnings.filterwarnings("ignore")
 
-from sklearn.metrics import accuracy_score,f1_score
 from datasets import load_dataset, load_from_disk
 from tqdm import tqdm
 import datasets
 import torch
 from pathlib import Path
+
+from fingpt.FinGPT_Benchmark.utils import change_target, print_sentiment_scores
 
 dic = {
     0:"negative",
@@ -21,14 +22,6 @@ def format_example(example: dict) -> dict:
     context += "Answer: "
     target = example["output"]
     return {"context": context, "target": target}
-
-def change_target(x):
-    if 'positive' in x or 'Positive' in x:
-        return 'positive'
-    elif 'negative' in x or 'Negative' in x:
-        return 'negative'
-    else:
-        return 'neutral'
 
 def test_tfns(args, model, tokenizer, prompt_fun=None):
     batch_size = args.batch_size
@@ -73,11 +66,6 @@ def test_tfns(args, model, tokenizer, prompt_fun=None):
     dataset["new_target"] = dataset["target"].apply(change_target)
     dataset["new_out"] = dataset["out_text"].apply(change_target)
 
-    acc = accuracy_score(dataset["new_target"], dataset["new_out"])
-    f1_macro = f1_score(dataset["new_target"], dataset["new_out"], average = "macro")
-    f1_micro = f1_score(dataset["new_target"], dataset["new_out"], average = "micro")
-    f1_weighted = f1_score(dataset["new_target"], dataset["new_out"], average = "weighted")
-
-    print(f"Acc: {acc}. F1 macro: {f1_macro}. F1 micro: {f1_micro}. F1 weighted (BloombergGPT): {f1_weighted}. ")
+    print_sentiment_scores(dataset["new_target"], dataset["new_out"])
 
     return dataset
