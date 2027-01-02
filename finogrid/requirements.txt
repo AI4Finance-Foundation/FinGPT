@@ -59,6 +59,7 @@ opentelemetry-instrumentation-fastapi==0.45b0
 pytest==8.2.0
 pytest-asyncio==0.23.6
 pytest-httpx==0.30.0
+aiosqlite==0.20.0
 factory-boy==3.3.0
 freezegun==1.4.0
 

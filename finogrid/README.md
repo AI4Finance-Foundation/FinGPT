@@ -237,15 +237,15 @@ cp .env.example .env                    # fill in secrets
 # v1 Payout API
 uvicorn services.ingress_api.main:app --port 8000 --reload
 
-# Agent Ledger API
-uvicorn services.agent_ledger_api.main:app --port 8100 --reload
+# Agent Ledger API (run from the repository root)
+uvicorn finogrid.services.agent_ledger_api.main:app --port 8100 --reload
 
 # Ops Console
 uvicorn services.ops_console.main:app --port 8200 --reload
 
-# Background workers
-python -m services.agent_ledger_api.intent_sweeper &
-python -m services.agent_ledger_api.chain_watcher &
+# Background workers (run from the repository root)
+python -m finogrid.services.agent_ledger_api.intent_sweeper &
+python -m finogrid.services.agent_ledger_api.chain_watcher &
 
 # MCP servers
 python -m mcp.bridge.server &
