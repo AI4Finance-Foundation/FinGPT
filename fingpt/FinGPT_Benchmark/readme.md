@@ -208,6 +208,8 @@ CUDA_VISIBLE_DEVICES=1 python benchmarks.py \
 For Zero-shot Evaluation on Sentiment Analysis, we use multiple prompts and evaluate each of them.
 The task indicators are `fiqa_mlt` and `fpb_mlt`.
 
+In all sentiment tests, a reply that names no sentiment (for example a blank one) counts as wrong. The number of such replies is printed below the scores.
+
 ## A-share Factor Research Reports
 
 `benchmarks/ashare_factor.py` checks the structure of newline-delimited JSON

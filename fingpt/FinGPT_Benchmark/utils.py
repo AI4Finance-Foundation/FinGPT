@@ -21,6 +21,37 @@ lora_module_dict = {
 }
 
 
+# Label for a reply that names no sentiment. It matches no target, so it counts as wrong.
+NO_ANSWER = 'no answer'
+
+
+def change_target(x):
+    """Return the sentiment named in a target or reply, or NO_ANSWER."""
+    x = x.lower()
+    for label in ('positive', 'negative', 'neutral'):
+        if label in x:
+            return label
+    return NO_ANSWER
+
+
+def print_sentiment_scores(targets, outputs):
+    """Print accuracy and F1, and how many replies named no sentiment."""
+    from sklearn.metrics import accuracy_score, f1_score
+
+    # NO_ANSWER is not a class of its own, so leave it out of the F1 averages.
+    labels = sorted((set(targets) | set(outputs)) - {NO_ANSWER})
+    acc = accuracy_score(targets, outputs)
+    f1_macro = f1_score(targets, outputs, labels=labels, average="macro")
+    f1_micro = f1_score(targets, outputs, labels=labels, average="micro")
+    f1_weighted = f1_score(targets, outputs, labels=labels, average="weighted")
+
+    print(f"Acc: {acc}. F1 macro: {f1_macro}. F1 micro: {f1_micro}. F1 weighted (BloombergGPT): {f1_weighted}. ")
+
+    missing = sum(output == NO_ANSWER for output in outputs)
+    if missing:
+        print(f"{missing} of {len(outputs)} replies named no sentiment and count as wrong.")
+
+
 def get_prompt(template, instruction, input_text):
     """
     Generates a prompt based on a predefined template, instruction, and input.
